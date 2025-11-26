@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KNiverse – Pemesanan</title>
+  <style>
+    :root {
+      --orange:#ff8c42;
+      --soft-orange:#ffbb7c;
+      --light-orange: #ffe4c2;
+      --cream:#fff8ef;
+      --dark:#2b2b2b;
+      --muted:#6b6b6b;
+      --shadow: rgba(15,15,15,0.08);
+    }
+    * { box-sizing: border-box }
+    body {
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      background: linear-gradient(180deg,#fffaf0 0%,var(--cream) 100%);
+      color: var(--dark);
+      line-height: 1.7;
+    }
+
+    
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 60px;
+      background: transparent;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      transition: all 0.3s ease;
+    }
+
+    header.scrolled {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo img {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+
+    .logo-text h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--dark);
+      letter-spacing: 0.5px;
+    }
+
+    .logo-text p {
+      font-size: 0.75rem;
+      margin: 0;
+      color: #666;
+      font-weight: 400;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--dark);
+      margin-left: 32px;
+      font-weight: 500;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--orange);
+      transition: width 0.3s ease;
+    }
+
+    nav a:hover::after,
+    nav a.active::after {
+      width: 100%;
+    }
+
+    nav a:hover,
+    nav a.active {
+      color: var(--orange);
+    }
+
+    .container{max-width:1100px;margin:28px auto;padding:0 18px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    .card{background:white;padding:20px;border-radius:14px;box-shadow:0 8px 20px var(--shadow)}
+    h2{margin-top:0;color:var(--orange)}
+    .menu-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .menu-item{border:2px solid #fff4ea;border-radius:10px;padding:12px;display:flex;flex-direction:column;transition:all 0.3s ease}
+    .menu-item:hover{border-color:var(--orange);box-shadow:0 4px 12px rgba(255,140,66,0.2)}
+    .menu-item .title{font-weight:700;color:var(--dark)}
+    .menu-item .desc{font-size:13px;color:var(--muted);margin:4px 0}
+    .menu-item .price{font-weight:800;margin-top:4px;color:var(--orange)}
+    .menu-item button{margin-top:8px;padding:8px;border:0;border-radius:8px;background:var(--orange);color:#fff;font-weight:700;cursor:pointer;transition:all 0.3s ease}
+    .menu-item button:hover{background:#ff7a2e;transform:translateY(-2px)}
+
+    input, textarea {
+      width:100%;padding:10px;margin-top:4px;border-radius:8px;border:2px solid #ddd;font-size:14px;font-family:"Poppins",sans-serif;transition:border 0.3s ease
+    }
+    input:focus, textarea:focus{outline:none;border-color:var(--orange)}
+
+    .cart-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:12px;
+      border-bottom:1px solid #f1f1f1;
+      background:#fffbf5;
+      border-radius:8px;
+      margin-bottom:8px
+    }
+    .cart-item-info{flex:1}
+    .cart-item-name{font-weight:700;color:var(--dark);margin-bottom:4px}
+    .cart-item-price{font-size:14px;color:var(--muted)}
+    
+    .quantity-controls{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin-top:6px
+    }
+    .qty-btn{
+      width:28px;
+      height:28px;
+      border:2px solid var(--orange);
+      background:white;
+      color:var(--orange);
+      border-radius:6px;
+      cursor:pointer;
+      font-weight:700;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      transition:all 0.2s ease
+    }
+    .qty-btn:hover{background:var(--orange);color:white}
+    .qty-input{
+      width:50px;
+      text-align:center;
+      padding:4px;
+      border:2px solid var(--light-orange);
+      border-radius:6px;
+      font-weight:700;
+      font-size:14px
+    }
+    
+    .cart-item-remove{
+      background:none;
+      border:none;
+      color:#dc2626;
+      font-weight:700;
+      cursor:pointer;
+      padding:8px;
+      border-radius:6px;
+      transition:all 0.2s ease
+    }
+    .cart-item-remove:hover{background:#fee2e2}
+
+    .btn{
+      display:inline-block;
+      padding:12px 20px;
+      border:0;
+      border-radius:10px;
+      background:var(--orange);
+      color:white;
+      font-weight:800;
+      cursor:pointer;
+      margin-top:12px;
+      width:100%;
+      transition:all 0.3s ease
+    }
+    .btn:hover{background:#ff7a2e;transform:translateY(-2px);box-shadow:0 6px 20px rgba(255,140,66,0.3)}
+    .btn:disabled{opacity:0.6;cursor:not-allowed;transform:none}
+
+    .empty{color:var(--muted);font-style:italic;padding:20px;text-align:center;background:#f9f9f9;border-radius:8px}
+
+    footer{
+      background: #0f1624;
+      color: #fff;
+      padding: 60px 20px 30px;
+      margin-top:40px
+    }
+
+    .footer-container {
+      max-width: 1200px;
+      margin: auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 40px;
+    }
+
+    .footer-brand {
+      max-width: 350px;
+    }
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-logo img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ff8c42;
+      object-fit: cover;
+    }
+
+    .footer-logo h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .footer-brand p {
+      margin-top: 10px;
+      color: #dcdcdc;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .footer-section h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 15px;
+    }
+
+    .footer-links ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .footer-links li {
+      margin-bottom: 10px;
+    }
+
+    .footer-links a {
+      color: #dcdcdc;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    .footer-links a:hover {
+      color: #ff8c42;
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 12px;
+    }
+
+    .social-icons a {
+      width: 38px;
+      height: 38px;
+      background: #1a2435;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.3s;
+    }
+
+    .social-icons img {
+      width: 18px;
+      height: 18px;
+    }
+
+    .social-icons a:hover {
+      background: #ff8c42;
+    }
+
+    .footer-line {
+      width: 100%;
+      height: 1px;
+      background: rgba(255,255,255,0.16);
+      margin-top: 40px;
+    }
+
+    /* POPUP */
+    .popup-overlay{
+      position:fixed;top:0;left:0;width:100%;height:100%;
+      background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;
+      visibility:hidden;opacity:0;transition:0.3s;z-index:200
+    }
+    .popup-overlay.active{visibility:visible;opacity:1}
+    .popup{
+      background:white;padding:24px;border-radius:16px;max-width:420px;width:90%;text-align:center;
+      box-shadow:0 10px 40px rgba(0,0,0,0.2);max-height:90vh;overflow-y:auto
+    }
+    .popup img{width:100%;max-width:280px;margin:10px 0;border-radius:10px;border:1px solid #eee}
+    .popup button{background:var(--orange);color:white;border:0;padding:12px 20px;border-radius:8px;font-weight:700;cursor:pointer;transition:all 0.3s ease;width:100%;margin-top:8px}
+    .popup button:hover{background:#ff7a2e}
+    .popup button.secondary{background:#6b6b6b}
+    .popup button.secondary:hover{background:#555}
+
+    /* Payment Options */
+    .payment-options{
+      display:flex;
+      gap:12px;
+      margin:20px 0
+    }
+    .payment-option{
+      flex:1;
+      padding:16px;
+      border:2px solid #ddd;
+      border-radius:12px;
+      cursor:pointer;
+      transition:all 0.3s ease;
+      text-align:center
+    }
+    .payment-option:hover{
+      border-color:var(--orange);
+      background:#fff8ef
+    }
+    .payment-option.selected{
+      border-color:var(--orange);
+      background:var(--light-orange);
+      box-shadow:0 4px 12px rgba(255,140,66,0.2)
+    }
+    .payment-option-icon{
+      font-size:32px;
+      margin-bottom:8px
+    }
+    .payment-option-name{
+      font-weight:700;
+      color:var(--dark)
+    }
+
+    /* Bank Transfer Info */
+    .bank-info{
+      background:#f9f9f9;
+      padding:16px;
+      border-radius:10px;
+      margin:16px 0;
+      text-align:left
+    }
+    .bank-info-item{
+      display:flex;
+      justify-content:space-between;
+      padding:8px 0;
+      border-bottom:1px solid #e0e0e0
+    }
+    .bank-info-item:last-child{
+      border-bottom:none
+    }
+    .bank-info-label{
+      font-weight:600;
+      color:var(--muted)
+    }
+    .bank-info-value{
+      font-weight:700;
+      color:var(--dark)
+    }
+
+    .total-summary{
+      background:var(--light-orange);
+      padding:16px;
+      border-radius:10px;
+      margin-top:12px;
+      border-left:4px solid var(--orange)
+    }
+    .total-summary-row{
+      display:flex;
+      justify-content:space-between;
+      margin-bottom:8px;
+      font-size:14px
+    }
+    .total-summary-row.grand-total{
+      font-size:18px;
+      font-weight:800;
+      color:var(--orange);
+      padding-top:8px;
+      border-top:2px solid var(--orange);
+      margin-top:8px
+    }
+
+    @media(max-width:880px){
+      .grid{grid-template-columns:1fr}
+      header{padding:12px 20px}
+      nav a{margin-left:10px;font-size:0.9rem}
+      .menu-list{grid-template-columns:1fr}
+      .footer-container{flex-direction:column}
+      .payment-options{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header id="mainHeader">
+    <div class="logo">
+      <img src="asset/logoUsaha.png" alt="Logo KNiverse">
+      <div class="logo-text">
+        <h1>KNIVERSE</h1>
+        <p>Sejuta Kenangan Satu Rasa</p>
+      </div>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About Us</a>
+      <a href="menu.html">Menu</a>
+      <a href="order.html" class="active">Order</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <!-- ORDER FORM (LEFT) -->
+      <aside>
+        <div class="card" id="order">
+          <h2>📝 Form Pemesanan</h2>
+          <form id="orderForm">
+            <h3 style="margin-bottom:8px;color:var(--dark)">Informasi Pembeli</h3>
+            <label style="font-weight:600;color:var(--dark)">Nama Lengkap
+              <input type="text" id="custName" required placeholder="Masukkan nama lengkap">
+            </label>
+
+            <label style="font-weight:600;color:var(--dark);margin-top:12px;display:block">Nomor WhatsApp
+              <input type="tel" id="custPhone" required placeholder="08xx...">
+            </label>
+
+            <!-- Alamat ringkasan dihapus sesuai permintaan -->
+
+            <label style="font-weight:600;color:var(--dark);margin-top:12px;display:block">Alamat Lengkap
+              <textarea id="custAddress" rows="2" required placeholder="Contoh: Jalan Mawar No.12 RT001/RW002"></textarea>
+            </label>
+
+            <label style="font-weight:600;color:var(--dark);margin-top:12px;display:block">Kelurahan
+              <input type="text" id="custKelurahan" required placeholder="Kelurahan">
+            </label>
+
+            <label style="font-weight:600;color:var(--dark);margin-top:12px;display:block">Kecamatan
+              <input type="text" id="custKecamatan" required placeholder="Kecamatan">
+            </label>
+
+            <hr style="margin:16px 0;border:none;border-top:1px solid #f1f1f1">
+
+            <div style="margin-top:18px">
+              <h3 style="color:var(--orange)">🛒 Keranjang Belanja</h3>
+              <div id="cartList" class="empty" style="margin-top:12px">Belum ada item ditambahkan.</div>
+            </div>
+
+            <div style="margin-top:20px;display:flex;gap:8px;align-items:center">
+              <button type="button" id="shippingBtn" class="btn" style="width:auto;padding:10px 14px;background:#fff;border:2px solid var(--orange);color:var(--orange)">Pilih Pengiriman</button>
+              <button class="btn" type="submit" id="submitBtn" disabled style="flex:1">💳 Lanjut ke Pembayaran</button>
+            </div>
+          </form>
+        </div>
+      </aside>
+
+      <!-- ORDER SUMMARY (RIGHT) -->
+      <section>
+        <div class="card">
+          <h2>📦 Ringkasan Pesanan</h2>
+          <div id="summaryList" style="margin-top:12px">Belum ada produk di ringkasan.</div>
+
+          <div class="total-summary" id="summaryTotals" style="display:block;margin-top:16px">
+            <div class="total-summary-row">
+              <span>Subtotal Belanja:</span>
+              <span id="summarySubtotal">Rp 0</span>
+            </div>
+            <div class="total-summary-row">
+              <span>Ongkir:</span>
+              <span id="summaryOngkir">Rp 0</span>
+            </div>
+            <div class="total-summary-row grand-total">
+              <span>Total:</span>
+              <span id="summaryTotal">Rp 0</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-container">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <img src="asset/logoUsaha.png" alt="KNiverse Logo">
+          <h2>KNiverse</h2>
+        </div>
+        <p>Sejuta Kenangan Satu Rasa! 
+          Kami menghadirkan cita rasa terbaik dengan sentuhan modern, cocok dinikmati kapan saja – baik untuk camilan, makan siang praktis, hingga momen santai bersama teman dan keluarga.</p>
+      </div>
+
+      <div class="footer-section footer-links">
+        <h3>Quick button </h3>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="menu.html">Menu</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h3>Contact Us</h3>
+        <div class="social-icons">
+          <a href="https://www.instagram.com/kniversepenuhrasa_?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank">
+            <img src="asset/instagram.png" alt="Instagram">
+          </a>
+          <a href="https://wa.me/62895631669080?text=Halo%20Min%2C%20saya%20ingin%20bertanya%20mengenai%20produk." target="_blank">
+            <img src="asset/whatsaap.png" alt="WhatsApp">
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-line"></div>
+  </footer>
+
+  <!-- POPUP PILIHAN PEMBAYARAN -->
+  <div class="popup-overlay" id="popupShipping">
+    <div class="popup">
+      <h3 style="color:var(--orange);margin-top:0">🚚 Pilih Metode Pengiriman</h3>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:8px">Pilih metode pengiriman sesuai kebutuhan Anda</p>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+        <button class="btn shipping-option" data-cost="10000" style="background:#fff;color:var(--orange);border:2px solid var(--orange)">Hemat — Rp 10.000</button>
+        <button class="btn shipping-option" data-cost="15000" style="background:#fff;color:var(--orange);border:2px solid var(--orange)">Regular — Rp 15.000</button>
+        <button class="btn shipping-option" data-cost="25000" style="background:#fff;color:var(--orange);border:2px solid var(--orange)">Instant — Rp 25.000</button>
+      </div>
+      <button id="cancelShipping" class="secondary" style="margin-top:12px">Batal</button>
+    </div>
+  </div>
+
+  <!-- POPUP PILIHAN PEMBAYARAN -->
+  <div class="popup-overlay" id="popupPayment">
+    <div class="popup">
+      <h3 style="color:var(--orange);margin-top:0">💳 Pilih Metode Pembayaran</h3>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:8px">Total: <strong id="totalPayment" style="color:var(--orange)">Rp 0</strong></p>
+      
+      <div class="payment-options">
+        <div class="payment-option" data-method="qris">
+          <div class="payment-option-icon">📱</div>
+          <div class="payment-option-name">QRIS</div>
+        </div>
+        <div class="payment-option" data-method="bank">
+          <div class="payment-option-icon">🏦</div>
+          <div class="payment-option-name">Transfer Bank</div>
+        </div>
+      </div>
+
+      <div id="paymentDetails" style="display:none">
+        <!-- Content will be dynamically inserted -->
+      </div>
+
+      <button id="cancelPayment" class="secondary">❌ Batal</button>
+    </div>
+  </div>
+
+  <!-- POPUP KONFIRMASI -->
+  <div class="popup-overlay" id="popupConfirmation">
+    <div class="popup">
+      <div style="font-size:64px;margin:10px 0">✅</div>
+      <h3 style="color:var(--orange);margin-top:0">Pesanan Berhasil Diterima!</h3>
+      <p style="font-size:14px;color:var(--muted);line-height:1.6">
+        Terima kasih telah memesan di KNiverse!<br><br>
+        <strong>Pembayaran Anda akan segera kami check oleh tim kami.</strong><br>
+        Pesanan Anda akan kami proses dan kami akan menghubungi Anda untuk konfirmasi pembayaran.<br><br>
+        <span style="color:var(--orange);font-weight:700">Harap tunggu konfirmasi dari kami ya! 🙏</span>
+      </p>
+      <button id="closeConfirmation">Tutup</button>
+    </div>
+  </div>
+
+  <script>
+    // Header scroll effect
+    window.addEventListener('scroll', function() {
+      const header = document.getElementById('mainHeader');
+      if (window.scrollY > 50) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    });
+
+    const menuData = [
+      {id:'dimsum', name:'Dimsum Chili Oil', price:15000, desc:'Dimsum isi ayam udang lembut dengan chili oil khas KNiverse.'},
+      {id:'wonton', name:'Wonton Chili Oil', price:12000, desc:'Wonton lembut dengan isian daging ayam dicampur dengan udang disiram chili oil pedas gurih.'},
+      {id:'corndog', name:'Corndog Sosis Crispy', price:10000, desc:'Corndog sosis crispy luar dalam, gurihnya nagih!'},
+      {id:'risol', name:'Risol Mayo', price:14000, desc:'Risol mayo isi ayam lembut dengan saus gurih.'},
+      {id:'siomay', name:'Siomay Chili Oil', price:13000, desc:'Siomay udang segar lembut dan gurih.'},
+      {id:'enoki', name:'Jamur Enoki Crispy', price:8000, desc:'Berisi jamur enoki yang gurih dan renyah dibalut dengan saus sambal atau tomat.'},
+      {id:'tahu', name:'Tahu Bakso', price:5000, desc:'Tahu isi bakso ayam gurih berisi 2 tahu bakso yang cocok buat teman makan siang.'},
+      {id:'brownies', name:'Brownies Jumnawa', price:10000, desc:'Memiliki beberapa rasa favorit sepanjang masa, terdiri dari rasa original, strawberry, melon, oreo, milo.'}
+    ];
+
+    const formatRupiah = n => n.toLocaleString('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0});
+
+    // DOM references
+    const cartList = document.getElementById('cartList');
+    const summaryList = document.getElementById('summaryList');
+    const summarySubtotal = document.getElementById('summarySubtotal');
+    const summaryOngkir = document.getElementById('summaryOngkir');
+    const summaryTotal = document.getElementById('summaryTotal');
+    const shippingBtn = document.getElementById('shippingBtn');
+    const popupShipping = document.getElementById('popupShipping');
+    const cancelShipping = document.getElementById('cancelShipping');
+
+    const submitBtn = document.getElementById('submitBtn');
+    const popupPayment = document.getElementById('popupPayment');
+    const popupConfirmation = document.getElementById('popupConfirmation');
+    const totalPayment = document.getElementById('totalPayment');
+    const paymentDetails = document.getElementById('paymentDetails');
+    const cancelPayment = document.getElementById('cancelPayment');
+    const closeConfirmation = document.getElementById('closeConfirmation');
+
+    let cart = []; 
+    let shippingCost = 0;
+    let shippingName = '-';
+    let selectedPaymentMethod = null;
+    let pendingOrder = null;
+
+    // Function to save cart to localStorage
+    function saveCartToLocalStorage() {
+      localStorage.setItem('kniverse_cart', JSON.stringify(cart));
+    }
+
+    // Function to load cart from localStorage
+    function loadCartFromLocalStorage() {
+      try {
+        const saved = localStorage.getItem('kniverse_cart');
+        if (saved) {
+          cart = JSON.parse(saved);
+        }
+      } catch(e) {
+        console.warn('Failed to load cart from localStorage', e);
+      }
+    }
+
+    // Load cart on page load
+    loadCartFromLocalStorage();
+
+    // If user clicked "Pesan" from menu.html, menu.html stores orderData items in localStorage array
+    // Read it and merge into cart automatically, then remove the key
+    (function importFromMenu(){
+      try{
+        const raw = localStorage.getItem('orderDataArray');
+        if(!raw) return;
+        const orderDataArray = JSON.parse(raw);
+        if(!Array.isArray(orderDataArray) || orderDataArray.length === 0) return;
+
+        // Process each item in the array
+        orderDataArray.forEach(od => {
+          // try to find menuData item by name (contains) or by price
+          let prod = menuData.find(m=> od.product && m.name.toLowerCase().includes(od.product.toLowerCase()));
+          if(!prod && od.price){
+            prod = menuData.find(m=>m.price === parseInt(od.price,10) || m.price === parseInt(od.price,10));
+          }
+
+          const qty = Math.max(1, parseInt(od.quantity,10) || 1);
+          const notes = od.notes || '';
+          if(prod){
+            const existing = cart.find(i=>i.id===prod.id && i.notes===notes);
+            if(existing) existing.quantity += qty;
+            else cart.push({id:prod.id,name:prod.name,price:prod.price,quantity:qty,notes:notes});
+          } else {
+            // fallback: push raw product name and price
+            const existing2 = cart.find(i=>i.name===od.product && i.price==od.price && i.notes===notes);
+            if(existing2) existing2.quantity += qty;
+            else cart.push({id:('m-'+Date.now()),name:od.product || 'Produk',price:parseInt(od.price,10)||0,quantity:qty,notes:notes});
+          }
+        });
+
+        localStorage.removeItem('orderDataArray');
+        saveCartToLocalStorage();
+        renderCart(); renderSummary();
+      }catch(e){
+        console.warn('importFromMenu failed', e);
+      }
+    })();
+
+    function renderCart(){
+      if(cart.length===0){
+        cartList.innerHTML = '<div class="empty">Belum ada item ditambahkan.</div>';
+        submitBtn.disabled = true;
+        return;
+      }
+
+      cartList.innerHTML = '';
+      cart.forEach((c,i)=>{
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'cart-item';
+        const notesHTML = c.notes ? `<div style="font-size:12px;color:#ff8c42;margin-top:4px;font-style:italic">📝 Catatan: ${c.notes}</div>` : '';
+        itemDiv.innerHTML = `
+          <div class="cart-item-info">
+            <div class="cart-item-name">${c.name}</div>
+            <div class="cart-item-price">${formatRupiah(c.price)} × ${c.quantity} = ${formatRupiah(c.price * c.quantity)}</div>
+            ${notesHTML}
+            <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
+              <div class="quantity-controls">
+                <button class="qty-btn" data-action="decrease" data-index="${i}">−</button>
+                <input type="number" class="qty-input" value="${c.quantity}" min="1" data-index="${i}" readonly>
+                <button class="qty-btn" data-action="increase" data-index="${i}">+</button>
+              </div>
+            </div>
+          </div>
+          <button class="cart-item-remove" data-index="${i}">🗑️ Hapus</button>
+        `;
+        cartList.appendChild(itemDiv);
+      });
+
+      // attach listeners for new controls
+      cartList.querySelectorAll('.qty-btn').forEach(btn=>{
+        btn.addEventListener('click', e=>{
+          const idx = parseInt(e.currentTarget.dataset.index,10);
+          const action = e.currentTarget.dataset.action;
+          if(action==='increase') cart[idx].quantity += 1;
+          if(action==='decrease' && cart[idx].quantity>1) cart[idx].quantity -= 1;
+          saveCartToLocalStorage();
+          renderCart(); renderSummary();
+        });
+      });
+
+      cartList.querySelectorAll('.cart-item-remove').forEach(btn=>{
+        btn.addEventListener('click', e=>{
+          const idx = parseInt(e.currentTarget.dataset.index,10);
+          cart.splice(idx,1);
+          saveCartToLocalStorage();
+          renderCart(); renderSummary();
+        });
+      });
+
+      // variant removed — no variant listeners
+
+      submitBtn.disabled = cart.length === 0;
+    }
+
+    function renderSummary(){
+      if(cart.length===0){
+        summaryList.innerHTML = 'Belum ada produk di ringkasan.';
+        summarySubtotal.textContent = formatRupiah(0);
+        summaryOngkir.textContent = formatRupiah(0);
+        summaryTotal.textContent = formatRupiah(0);
+        return;
+      }
+
+      summaryList.innerHTML = '';
+      const ul = document.createElement('div');
+      ul.style.display='flex';
+      ul.style.flexDirection='column';
+      ul.style.gap='8px';
+
+      let subtotal = 0;
+      cart.forEach(c=>{
+        const lineTotal = c.price * c.quantity;
+        subtotal += lineTotal;
+        const row = document.createElement('div');
+        row.style.display='flex';
+        row.style.justifyContent='space-between';
+        row.innerHTML = `<div><strong>${c.name}</strong><div style="font-size:13px;color:var(--muted)">Jumlah: ${c.quantity}</div></div><div>${formatRupiah(lineTotal)}</div>`;
+        ul.appendChild(row);
+      });
+
+      summaryList.appendChild(ul);
+      summarySubtotal.textContent = formatRupiah(subtotal);
+      summaryOngkir.textContent = formatRupiah(shippingCost);
+      summaryTotal.textContent = formatRupiah(subtotal + shippingCost);
+    }
+
+    // shipping popup
+    shippingBtn.addEventListener('click', ()=>{
+      popupShipping.classList.add('active');
+    });
+    cancelShipping.addEventListener('click', ()=>{
+      popupShipping.classList.remove('active');
+    });
+    document.querySelectorAll('.shipping-option').forEach(btn=>{
+      btn.addEventListener('click', e=>{
+        const cost = parseInt(e.currentTarget.dataset.cost,10)||0;
+        shippingCost = cost;
+        shippingName = e.currentTarget.textContent.trim();
+        popupShipping.classList.remove('active');
+        renderSummary();
+      });
+    });
+
+    // submit form 
+    document.getElementById('orderForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const addrFull = document.getElementById('custAddress').value.trim();
+      const kel = document.getElementById('custKelurahan').value.trim();
+      const kec = document.getElementById('custKecamatan').value.trim();
+
+      if(!name || !phone || !addrFull || cart.length===0) return alert('Lengkapi semua data dan tambahkan pesanan!');
+      
+      if(shippingCost === 0 || shippingName === '-') return alert('Silakan pilih metode pengiriman terlebih dahulu!');
+
+      const subtotalVal = cart.reduce((t,c)=>t + (c.price * c.quantity),0);
+      const total = subtotalVal + shippingCost;
+      const itemList = cart.map(c=>{
+        const notesStr = c.notes ? ` (Catatan: ${c.notes})` : '';
+        return `${c.name} (x${c.quantity})${notesStr}`;
+      }).join('\n');
+
+      pendingOrder = {
+        nama: name,
+        phone: phone,
+        alamat: addrFull,
+        kelurahan: kel,
+        kecamatan: kec,
+        item: itemList,
+        subtotal: subtotalVal,
+        ongkir: shippingCost,
+        total: total,
+        tanggal: new Date().toLocaleString('id-ID')
+      };
+
+      totalPayment.textContent = formatRupiah(total);
+      selectedPaymentMethod = null;
+      paymentDetails.style.display = 'none';
+      document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('selected'));
+      popupPayment.classList.add('active');
+    });
+
+    // payment selection (reuse existing payment UI)
+    document.querySelectorAll('.payment-option').forEach(option => {
+      option.addEventListener('click', function() {
+        document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('selected'));
+        this.classList.add('selected');
+        selectedPaymentMethod = this.dataset.method;
+        showPaymentDetails(selectedPaymentMethod);
+      });
+    });
+
+    function showPaymentDetails(method){
+      paymentDetails.style.display = 'block';
+      if(method === 'qris'){
+        paymentDetails.innerHTML = `
+          <h4 style="color:var(--orange);margin-top:16px">Scan QRIS untuk Pembayaran</h4>
+          <img src="./asset/qriss.jpg" alt="QRIS" style="width:100%;max-width:280px;margin:10px 0;border-radius:10px;border:1px solid #eee">
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Scan kode QR di atas menggunakan aplikasi e-wallet atau mobile banking Anda</p>
+          <button id="confirmQris" class="btn">✅ Sudah Bayar via QRIS</button>
+        `;
+        document.getElementById('confirmQris').addEventListener('click', confirmPayment);
+      } else if(method === 'bank'){
+        paymentDetails.innerHTML = `
+          <h4 style="color:var(--orange);margin-top:16px">Informasi Rekening</h4>
+          <div class="bank-info">
+            <div class="bank-info-item"><span class="bank-info-label">Bank</span><span class="bank-info-value">BCA</span></div>
+            <div class="bank-info-item"><span class="bank-info-label">No. Rekening</span><span class="bank-info-value">5123005383</span></div>
+            <div class="bank-info-item"><span class="bank-info-label">Atas Nama</span><span class="bank-info-value">M.AL GHIFARY NIDAAN KHAFIYA</span></div>
+          </div>
+          <p style="font-size:13px;color:var(--muted);margin:16px 0">Silakan transfer ke rekening di atas dan konfirmasi melalui WhatsApp</p>
+          <button id="confirmBank" class="btn">✅ Sudah Transfer</button>
+        `;
+        document.getElementById('confirmBank').addEventListener('click', confirmPayment);
+      }
+    }
+
+    function confirmPayment(){
+      if(!pendingOrder) return;
+      const message = `
+    *Pesanan Baru dari KNiverse*\n\nNama: ${pendingOrder.nama}\nPhone: ${pendingOrder.phone}\nAlamat: ${pendingOrder.alamat}\nKel/Kec: ${pendingOrder.kelurahan} / ${pendingOrder.kecamatan}\n\nItems:\n${pendingOrder.item}\n\nSubtotal: ${formatRupiah(pendingOrder.subtotal)}\nOngkir: ${formatRupiah(pendingOrder.ongkir)}\nTotal: ${formatRupiah(pendingOrder.total)}\nMetode: ${selectedPaymentMethod === 'qris' ? 'QRIS' : 'Transfer Bank'}\nTanggal: ${pendingOrder.tanggal}
+      `.trim();
+
+      // Do not open WhatsApp automatically anymore — show confirmation only
+      popupPayment.classList.remove('active');
+      popupConfirmation.classList.add('active');
+    }
+
+    cancelPayment.addEventListener('click', ()=>{
+      popupPayment.classList.remove('active');
+      selectedPaymentMethod = null;
+      paymentDetails.style.display = 'none';
+      document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('selected'));
+    });
+
+    closeConfirmation.addEventListener('click', ()=>{
+      popupConfirmation.classList.remove('active');
+      document.getElementById('orderForm').reset();
+      cart = []; 
+      shippingCost = 0; 
+      localStorage.removeItem('kniverse_cart');
+      renderCart(); 
+      renderSummary();
+    });
+
+    renderCart(); renderSummary();
+  </script>
+</body>
+</html>
